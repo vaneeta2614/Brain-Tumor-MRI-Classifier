@@ -1,3 +1,24 @@
+import gdown
+from pathlib import Path
+
+# ── Auto-download models from Google Drive if not present
+MODEL_DIR = Path("models_saved")
+MODEL_DIR.mkdir(exist_ok=True)
+
+eff_path = MODEL_DIR / "efficientnet_best.pt"
+cnn_path = MODEL_DIR / "cnn_best.pt"
+
+if not eff_path.exists():
+    gdown.download(
+        "https://drive.google.com/uc?id=1BBLdSeg35Y2REGsyOgzyWcLMyvfXXnnX",
+        str(eff_path), quiet=False
+    )
+
+if not cnn_path.exists():
+    gdown.download(
+        "https://drive.google.com/uc?id=1nFkK3Tlh-l-jkLpAp87vO4v9aCwqVCKB",
+        str(cnn_path), quiet=False
+    )
 
 import streamlit as st
 import torch
@@ -7,8 +28,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import cv2
 from PIL import Image
-from pathlib import Path
-from torchvision import transforms, models
+from torchvision import transforms
 from torchvision.models import efficientnet_b0, EfficientNet_B0_Weights
 
 # ── Config
@@ -17,7 +37,6 @@ NUM_CLASSES = 4
 IMG_SIZE    = 224
 MEAN        = [0.485, 0.456, 0.406]
 STD         = [0.229, 0.224, 0.225]
-MODEL_DIR   = Path("models_saved")
 device      = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 CLASS_INFO = {
@@ -54,7 +73,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ── Model Definitions (must match training code)
+# ── Model Definitions
 class ConvBlock(nn.Module):
     def __init__(self, in_ch, out_ch, pool=True):
         super().__init__()
